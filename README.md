@@ -1,21 +1,18 @@
-# Container — isolated web container for Android
+# Container
 
-A privacy-first Android browser where every site runs in its own **container**:
-its own storage, its own proxy route, its own filter and script set. Nothing is
-shared between containers, and the app makes no network requests of its own.
+**An Android browser with separate cookies and storage for each saved site.**
 
-Flutter UI, Kotlin platform layer, Android only, dark theme only.
+Save two sites as separate containers and give each its own browsing profile. Cookies, local storage, cache, and site permissions stay with that profile. Each container can also have its own routing and content-filter settings.
 
-> **Status: work in progress.** There is no release build, no app-store
-> listing, and no signed APK. The app has been driven on an Android emulator
-> (API 36, WebView 154) and briefly on a physical phone; most features are
-> verified there, and the gaps are recorded in `docs/superpowers/plans/`.
+Built with Flutter and Kotlin for Android 10 and later. [Build from source](#build-and-run) · [Run tests](#tests) · [Known limitations](#known-limitations)
 
-## What it does
+> **Development preview.** There is no signed APK or app-store release. Run it from source on an Android device or emulator. Container has not been independently audited. See the [verification notes](docs/superpowers/plans) for device checks and open gaps.
+
+## How it works
 
 - **Per-site isolation.** Each saved site gets its own WebView profile
   (cookies, storage, cache, permissions) through androidx.webkit's multi-profile
-  API. Sites cannot see each other.
+  API, which keeps that browser state separate across saved sites.
 - **Per-site routing.** Direct, SOCKS5, HTTP CONNECT, or **built-in Tor**
   (Guardian Project's `tor-android`, run in process over a Unix socket, started
   only while a Tor container is open). A site set to a proxy that becomes
@@ -44,8 +41,7 @@ Flutter UI, Kotlin platform layer, Android only, dark theme only.
   downloads, destroys both vaults' keys and stores, and clears Tor's state —
   best-effort at each step, so one failure cannot leave it half done. Reachable
   from the container chrome, and optionally by flipping the phone face down.
-- **Privacy guarantees by construction.** No account, no sync, no analytics, no
-  telemetry, ever. Fonts are bundled, never fetched. The only outbound
+- **No account, sync, or analytics.** The app does not include telemetry. Fonts are bundled, never fetched. The only outbound
   connection the app itself makes is to the Tor network, and only when you
   choose Tor.
 
