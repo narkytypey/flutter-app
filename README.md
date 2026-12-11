@@ -74,6 +74,19 @@ engine — `flutter build apk --debug` is what catches Kotlin errors. CI
 Host-side helpers for on-device checks (a logging SOCKS5/CONNECT proxy, a
 logging DNS forwarder, a socket watcher) live in `tool/device-check/`.
 
+### What the tests cover
+
+| Behavior | Test source | What it verifies |
+| --- | --- | --- |
+| Reset a saved site | [Site wipe unit tests](test/data/site_wipe_test.dart) | The old session/profile is wiped, the saved site stays, and it gets a fresh profile ID. Uses a fake engine. |
+| Keep profile bindings separate | [Site credential JVM tests](android/app/src/test/kotlin/com/mono/container/engine/SiteCredentialsTest.kt) | Profiles receive distinct credentials and a credential does not resolve to another profile's site. |
+| Cancel a download when its profile is wiped | [Download wipe JVM tests](android/app/src/test/kotlin/com/mono/container/engine/DownloadWipesTest.kt) | A profile wipe invalidates its own downloads; a different profile's wipe does not. |
+
+The [CI workflow](.github/workflows/dart.yml) runs the Dart suite and Kotlin JVM
+tests. These checks are not an end-to-end test of Android WebView cookie,
+storage, or cache retention. See [known limitations](#known-limitations)
+for the boundaries of profile cleanup.
+
 ## Layout
 
 ```
