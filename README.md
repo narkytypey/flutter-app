@@ -1,4 +1,4 @@
-# Container
+![Container: Android browser with per-site storage](docs/readme-banner.svg)
 
 **An Android browser with separate cookies and storage for each saved site.**
 
