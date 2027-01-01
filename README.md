@@ -6,6 +6,10 @@ Save two sites as separate containers and give each its own browsing profile. Co
 
 Built with Flutter and Kotlin for Android 10 and later. [Build from source](#build-and-run) · [Run tests](#tests) · [Known limitations](#known-limitations)
 
+![Four screens: the site list, a container opening through a proxy, the settings and the PIN screen](docs/readme-screens.png)
+
+*The app's own screens, rendered from its widget tests with example sites.*
+
 > **Development preview.** There is no signed APK or app-store release. Run it from source on an Android device or emulator. Container has not been independently audited. See the [verification notes](docs/superpowers/plans) for device checks and open gaps.
 
 ## How it works
@@ -45,6 +49,20 @@ Built with Flutter and Kotlin for Android 10 and later. [Build from source](#bui
   connection the app itself makes is to the Tor network, and only when you
   choose Tor.
 
+### Where a request goes
+
+```mermaid
+flowchart LR
+    W["Site's own WebView profile"] --> F{"Filter lists"}
+    F -->|blocked| X[Dropped and counted]
+    F --> L["Loopback proxy<br/>one random login per site"]
+    L --> R{"The site's route"}
+    R --> D[Direct]
+    R --> S["SOCKS5 or HTTP CONNECT"]
+    R --> T[Built-in Tor]
+    S -.->|proxy unreachable| E["Refused,<br/>never sent direct"]
+```
+
 ## Build and run
 
 Requires the Flutter SDK (CI pins **3.47.2** stable, Dart `^3.13.2`), the
@@ -63,8 +81,8 @@ every ABI.
 
 ```sh
 flutter analyze
-flutter test                                  # Dart: ~1,050 unit and widget tests
-cd android && ./gradlew :app:testDebugUnitTest # Kotlin: ~370 JVM tests
+flutter test                                  # Dart: ~1,190 unit and widget tests
+cd android && ./gradlew :app:testDebugUnitTest # Kotlin: ~380 JVM tests
 ```
 
 `flutter analyze` and `flutter test` are Dart-only and never compile the Kotlin
@@ -103,7 +121,7 @@ plan built, what is verified on a device, and what is still open.
 
 ## Known limitations
 
-- Android only. No iOS, web or desktop target, and no light theme.
+- Android only. No iOS, web or desktop target.
 - DNS prefetch hints from a page are still resolved on the device; WebView's
   `ResolveHost` ignores proxies. Accepted gap.
 - WebView sends `X-Requested-With: com.mono.container` on every request,
