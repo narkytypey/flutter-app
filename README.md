@@ -1,8 +1,8 @@
+# Container: an Android browser with a separate profile for each site
+
 ![Container: Android browser with per-site storage](docs/readme-banner.svg)
 
-**An Android browser with separate cookies and storage for each saved site.**
-
-Save two sites as separate containers and give each its own browsing profile. Cookies, local storage, cache, and site permissions stay with that profile. Each container can also have its own routing and content-filter settings.
+Container is an Android browser that keeps the cookies, storage, cache and permissions of each saved site apart. Each site can also have its own network route, including SOCKS5, an HTTP proxy or built-in Tor, and its own content filters.
 
 Built with Flutter and Kotlin for Android 10 and later. [Build from source](#build-and-run) · [Run tests](#tests) · [Known limitations](#known-limitations)
 
