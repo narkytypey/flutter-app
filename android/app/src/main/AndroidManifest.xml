@@ -20,7 +20,7 @@
          theme decides whether "Force dark mode" can darken it; see
          values/styles.xml. -->
     <application
-        android:label="Container"
+        android:label="Spacon"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/NormalTheme"

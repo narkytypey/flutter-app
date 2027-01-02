@@ -14,7 +14,7 @@ class ContainerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Container',
+      title: 'Spacon',
       debugShowCheckedModeBanner: false,
       // The app follows the phone's light/dark setting (spec §9); there is no
       // switch of its own.
