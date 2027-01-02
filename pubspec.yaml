@@ -65,6 +65,10 @@ flutter:
 
   assets:
     - assets/filters/
+    # Shown by Settings' Open source licences (lib/data/services/bundled_licences.dart).
+    - LICENSE
+    - assets/licences/
+    - assets/fonts/OFL-IBMPlex.txt
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
