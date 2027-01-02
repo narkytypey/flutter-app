@@ -94,6 +94,28 @@ Each plan repeats the subset of these it depends on in its own "Global
 Constraints" section — that repetition is intentional so a plan can be read
 standalone.
 
+## Preparing the first beta (2027-01-02)
+
+Written in a cloud session, in separate branches; none of it was tried on a
+device.
+
+- **The app is called Spacon** (user's ruling). "Container" stays the word for
+  a site's isolated space, and the code's names stay. The application id is
+  still `com.mono.container`; changing it is undecided, and must come before the
+  first signed release.
+- **Tor is left out of normal builds** (`lib/domain/tor_switch.dart`), because a
+  Tor page's dns-prefetch hints are still looked up by the phone (a2). Build
+  with `--dart-define=SPACON_TOR=true` to get it back. Off, a site or a default
+  route on Tor, and an onion address on a direct route, are refused with `8b`,
+  never sent direct.
+  Tests run with it on, except `test/domain/tor_switch_test.dart`.
+- **WebView's usage statistics are off** in the manifest. Safe Browsing was
+  already off on every page's WebView (`Page.kt`); the manifest now turns it off
+  for service workers too, which ignore that setting.
+- **Settings ▸ ABOUT ▸ Open source licences** is new copy, not on the canvas. A
+  new Android library must be added to `bundledLicences`, with what it brings along.
+- **Releases**: `docs/releasing.md`.
+
 ## Known cross-plan issues (must fix before executing)
 
 A gap analysis on 2026-08-30 found the following. Fix these in the plan
