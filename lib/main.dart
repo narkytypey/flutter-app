@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -7,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'data/services/android_crypto_service.dart';
+import 'data/services/bundled_licences.dart';
 import 'data/services/secure_window.dart';
 import 'data/services/vault_store.dart';
 import 'ui/features/lock/views/lock_body.dart' show LockMood;
@@ -16,6 +18,7 @@ import 'ui/features/shell/views/app_gate.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await const SecureWindow().neutraliseRecents();
+  LicenseRegistry.addLicense(bundledLicenceEntries);
 
   const crypto = AndroidCryptoService();
   final documents = await getApplicationDocumentsDirectory();

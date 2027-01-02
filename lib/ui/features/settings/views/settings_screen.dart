@@ -193,6 +193,12 @@ class SettingsScreen extends StatelessWidget {
                     // The only behaviour there is (user's ruling, 2026-09-30).
                     SettingRow(title: 'On panic', value: onPanicLabel),
                   ]),
+                  _gap,
+                  // Not drawn on the canvas: the licences ask for it.
+                  _section('ABOUT', [
+                    SettingRow(
+                        title: 'Open source licences', onTap: () => onTap('licences')),
+                  ]),
                   const SizedBox(height: 20),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
