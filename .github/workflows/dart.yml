@@ -62,3 +62,19 @@ jobs:
         with:
           name: kotlin-test-results
           path: build/app/test-results/testDebugUnitTest/*.xml
+      - name: "Scratch: what ships"
+        run: |
+          (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath) | grep -oE "[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+:[0-9][^ ]*" | grep -v "^androidx" | sort -u
+      - name: "Scratch: release build"
+        run: |
+          flutter build apk --release --split-per-abi
+          ls -l build/app/outputs/flutter-apk/
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1); APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          $AAPT dump badging $APK | grep -E "^package|application-label:|native-code"
+          $AAPT dump xmltree --file AndroidManifest.xml $APK | grep -A1 -E "MetricsOptOut|EnableSafeBrowsing|allowBackup"
+          unzip -l $APK | grep -E "[.]so|licen|LICENSE|OFL"
+      - name: "Scratch: the debug key signs, and is refused"
+        run: |
+          export KEYSTORE=$HOME/.android/debug.keystore KEY_ALIAS=androiddebugkey KEYSTORE_PASSWORD=android
+          if tool/release/sign.sh build/app/outputs/flutter-apk 0.1.0 /tmp/signed; then echo "should have been refused"; exit 1; fi
+          ls -la /tmp/signed
