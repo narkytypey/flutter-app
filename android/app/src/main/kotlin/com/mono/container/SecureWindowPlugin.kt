@@ -21,7 +21,7 @@ class SecureWindowPlugin(private val activity: Activity) :
             "neutraliseRecents" -> {
                 activity.setTaskDescription(
                     ActivityManager.TaskDescription.Builder()
-                        .setLabel("Container")
+                        .setLabel("Spacon")
                         .build()
                 )
                 result.success(null)

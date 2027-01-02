@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../domain/models/site.dart';
+import '../../../../domain/tor_switch.dart';
 import '../../../core/tokens.dart';
 import '../../../core/typography.dart';
 import 'form_input.dart';
@@ -61,15 +62,21 @@ class RouteFields extends StatelessWidget {
             Expanded(child: _modeChip('SOCKS5', ProxyMode.socks5)),
             const SizedBox(width: 8),
             Expanded(child: _modeChip('HTTP', ProxyMode.http)),
-            const SizedBox(width: 8),
-            Expanded(child: _modeChip('Tor', ProxyMode.tor)),
+            // A route already on Tor says so even where Tor is off: the form
+            // must not show it as anything else.
+            if (torAvailable || proxyMode == ProxyMode.tor) ...[
+              const SizedBox(width: 8),
+              Expanded(child: _modeChip('Tor', ProxyMode.tor)),
+            ],
           ],
         ),
         const SizedBox(height: 20),
         // Built-in Tor spec §6: Tor has no address and no typed login.
         if (proxyMode == ProxyMode.tor)
           Text(
-            'Through the Tor network. Each site gets its own circuit.',
+            torAvailable
+                ? 'Through the Tor network. Each site gets its own circuit.'
+                : '$torLeftOut.',
             style: T.sub,
           )
         else ...[

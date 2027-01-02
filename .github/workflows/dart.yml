@@ -42,6 +42,17 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --debug
+      # What ships is the manifest merged with every library's, so the backup
+      # opt-out (test/android_backup_test.dart) is checked there too.
+      - name: Backup is off in the merged manifest
+        run: |
+          merged=$(find build/app/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
+          test -n "$merged"
+          for manifest in $merged; do
+            echo "$manifest"
+            grep -F 'android:allowBackup="false"' "$manifest"
+            grep -F 'android:dataExtractionRules="@xml/data_extraction_rules"' "$manifest"
+          done
       - name: Kotlin JVM tests
         working-directory: android
         run: ./gradlew :app:testDebugUnitTest

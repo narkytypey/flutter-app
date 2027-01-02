@@ -1,28 +1,37 @@
-![Container: Android browser with per-site storage](docs/readme-banner.svg)
+# Spacon: an Android browser with a separate profile for each site
 
-**An Android browser with separate cookies and storage for each saved site.**
+![Spacon: Android browser with per-site storage](docs/readme-banner.svg)
 
-Save two sites as separate containers and give each its own browsing profile. Cookies, local storage, cache, and site permissions stay with that profile. Each container can also have its own routing and content-filter settings.
+Spacon is an Android browser that keeps the cookies, storage, cache and permissions of each saved site apart. Each site can also have its own network route, including SOCKS5 or an HTTP proxy, and its own content filters.
 
 Built with Flutter and Kotlin for Android 10 and later. [Build from source](#build-and-run) · [Run tests](#tests) · [Known limitations](#known-limitations)
 
-> **Development preview.** There is no signed APK or app-store release. Run it from source on an Android device or emulator. Container has not been independently audited. See the [verification notes](docs/superpowers/plans) for device checks and open gaps.
+![Four screens: the site list, a container opening through a proxy, the settings and the PIN screen](docs/readme-screens.png)
+
+*The app's own screens, rendered from its widget tests with example sites.*
+
+> **Development preview.** There is no signed APK or app-store release. Run it from source on an Android device or emulator. Spacon has not been independently audited. See the [verification notes](docs/superpowers/plans) for device checks and open gaps.
 
 ## How it works
 
 - **Per-site isolation.** Each saved site gets its own WebView profile
   (cookies, storage, cache, permissions) through androidx.webkit's multi-profile
   API, which keeps that browser state separate across saved sites.
-- **Per-site routing.** Direct, SOCKS5, HTTP CONNECT, or **built-in Tor**
-  (Guardian Project's `tor-android`, run in process over a Unix socket, started
-  only while a Tor container is open). A site set to a proxy that becomes
-  unreachable is refused — the interceptor never falls back to direct.
+- **Per-site routing.** Direct, SOCKS5 or HTTP CONNECT. A site set to a proxy
+  that becomes unreachable is refused — the interceptor never falls back to
+  direct.
+- **Built-in Tor, left out for now.** The code is here (Guardian Project's
+  `tor-android`, run over a Unix socket), but builds don't offer it until its
+  DNS leak is closed: see [known limitations](#known-limitations). To try it,
+  build with `--dart-define=SPACON_TOR=true`. Without it, a site already set to
+  Tor is refused, and so is an onion address on a direct route. Neither is ever
+  opened directly.
 - **A loopback authenticating proxy.** All WebView traffic goes through an
   in-app proxy that routes each connection by a random per-site credential, so
   Chromium does the HTTP and TLS work while the app still decides the route.
   This also closes preconnect leaks that `shouldInterceptRequest` cannot see.
-- **Proxy logins.** Typed per site, or derived per site from its profile id —
-  which gives each site its own Tor circuit.
+- **Proxy logins.** Typed per site, or derived per site from its profile id,
+  which a Tor proxy turns into a separate circuit for each site.
 - **Tabs.** Several pages per container, up to six, with a switcher listing
   every open container and its pages. Pages survive a trip to the dashboard
   and come back without reloading.
@@ -41,9 +50,27 @@ Built with Flutter and Kotlin for Android 10 and later. [Build from source](#bui
   downloads, destroys both vaults' keys and stores, and clears Tor's state —
   best-effort at each step, so one failure cannot leave it half done. Reachable
   from the container chrome, and optionally by flipping the phone face down.
-- **No account, sync, or analytics.** The app does not include telemetry. Fonts are bundled, never fetched. The only outbound
-  connection the app itself makes is to the Tor network, and only when you
-  choose Tor.
+- **No account, sync, or analytics.** The app has no telemetry and opts out of
+  WebView's own usage statistics. Fonts are bundled, never fetched. Beyond the
+  sites you open and the proxies you set, the app connects only to the Tor
+  network, and only in a build that offers Tor, when you choose it.
+- **Google Safe Browsing is off.** WebView does not check the addresses you
+  visit with Google. It also means the app will not warn you about a known phishing or malware
+  site.
+
+### Where a request goes
+
+```mermaid
+flowchart LR
+    W["Site's own WebView profile"] --> F{"Filter lists"}
+    F -->|blocked| X[Dropped and counted]
+    F --> L["Loopback proxy<br/>one random login per site"]
+    L --> R{"The site's route"}
+    R --> D[Direct]
+    R --> S["SOCKS5 or HTTP CONNECT"]
+    R -.-> T["Built-in Tor<br/>not in normal builds"]
+    S -.->|proxy unreachable| E["Refused,<br/>never sent direct"]
+```
 
 ## Build and run
 
@@ -63,8 +90,8 @@ every ABI.
 
 ```sh
 flutter analyze
-flutter test                                  # Dart: ~1,050 unit and widget tests
-cd android && ./gradlew :app:testDebugUnitTest # Kotlin: ~370 JVM tests
+flutter test                                  # Dart: ~1,190 unit and widget tests
+cd android && ./gradlew :app:testDebugUnitTest # Kotlin: ~380 JVM tests
 ```
 
 `flutter analyze` and `flutter test` are Dart-only and never compile the Kotlin
@@ -103,9 +130,11 @@ plan built, what is verified on a device, and what is still open.
 
 ## Known limitations
 
-- Android only. No iOS, web or desktop target, and no light theme.
-- DNS prefetch hints from a page are still resolved on the device; WebView's
-  `ResolveHost` ignores proxies. Accepted gap.
+- Android only. No iOS, web or desktop target.
+- DNS prefetch hints from a page are still resolved by the phone's own DNS,
+  whatever route the site uses; WebView's `ResolveHost` ignores proxies. So a
+  page can make the phone look up a name outside the proxy. This is why Tor is
+  left out for now.
 - WebView sends `X-Requested-With: com.mono.container` on every request,
   naming the app to every site. The header's allow-list API is unsupported on
   current WebView builds, and the loopback proxy only sees TLS tunnels, so
