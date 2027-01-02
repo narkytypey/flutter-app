@@ -18,13 +18,21 @@
          28+ makes WebView refuse every http:// page before a request leaves.
          theme: a page's WebView is made on the application's context, whose
          theme decides whether "Force dark mode" can darken it; see
-         values/styles.xml. -->
+         values/styles.xml.
+         allowBackup, dataExtractionRules: nothing here may leave the phone in
+         a backup, or a vault destroyed by panic could be restored from one.
+         On Android 12+ the first does not stop a phone-to-phone transfer, so
+         the rules exclude everything from that as well; Android 10 and 11
+         have only the first, and it stops both. -->
     <application
         android:label="Container"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/NormalTheme"
-        android:usesCleartextTraffic="true">
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="31">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -1551,6 +1551,35 @@ things:
   144 KB, 2 entries (the empty index), the profile was journaled, the row
   stayed. Before the fix the same steps left 2240 KB. Not seen on a phone.
 
+## Both vaults were in Android's backup (2027-01-02, branch `fix-backup-exclusion`)
+
+Found by reading the code: the manifest said nothing about backup, and
+Android's default is to back up everything but the cache and no-backup
+folders. `meta.bin` (both vaults' salts and PIN-wrapped keys) and
+`store-1.db`/`store-2.db` are in `app_flutter`, kept downloads, Tor's state
+and the pending-wipe journals in `files` and `app_TorService`, WebView's
+profiles in `app_webview`: all of it was eligible. No hardware key wraps the
+slots, so a copy that outlived a panic wipe could be tried against the
+6-digit PIN on another machine. Whether a backup was ever made was not
+checked.
+
+Now `allowBackup="false"` stops cloud backup, and, on Android 10 and 11,
+phone-to-phone transfer too. On Android 12+ an app targeting 31+ is
+transferred regardless of it, so `res/xml/data_extraction_rules.xml` excludes
+every domain from both `cloud-backup` and `device-transfer` (each domain is
+walked on its own, so excluding `root` alone is not enough).
+
+- `test/android_backup_test.dart` fails if either is removed or a build type
+  overrides them. CI also reads the merged manifest after the debug build. A
+  library cannot override them silently: a different value there is a merge
+  error.
+- **Not covered:** a backup already on Google's side (the user deletes it);
+  `adb backup` of a debuggable build, which Android always allows; Android 16
+  QPR2's transfer to iOS, which Google documents as something an app adds and
+  this one does not, but whose default was not confirmed.
+- **Not verified on a device**, and no APK was built where this was written
+  (no Android SDK).
+
 ## Working on this repo
 
 - ~~No git repo initialized yet, and Flutter isn't installed on this machine as
