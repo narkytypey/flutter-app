@@ -342,7 +342,7 @@ void main() {
     Finder rowOf(String title) =>
         find.ancestor(of: find.text(title), matching: find.byType(SettingRow));
 
-    testWidgets('each section is one card: five with a decoy, four without', (tester) async {
+    testWidgets('each section is one card: six with a decoy, five without', (tester) async {
       await pump(tester, decoyConfigured: true);
       expect(find.byType(Group), findsNWidgets(6));
       await pump(tester, decoyConfigured: false);
