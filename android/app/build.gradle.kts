@@ -41,7 +41,7 @@ android {
 }
 
 dependencies {
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("androidx.webkit:webkit:1.12.0")
     implementation("androidx.biometric:biometric:1.1.0")
     // Built-in Tor (spec §4): Tor itself, in process, and the broadcasts its service sends.
