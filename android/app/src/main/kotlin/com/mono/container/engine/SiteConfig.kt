@@ -37,6 +37,9 @@ data class SiteConfig(
     /** Privacy-controls spec §1. Missing is Safest (§1.5), so a config built
      *  without one fails closed. */
     val securityLevel: SecurityLevel = SecurityLevel.SAFEST,
+    /** Whether this build offers built-in Tor (Dart's `torAvailable`). Missing
+     *  is off, so a Tor site is refused rather than opened on a guess. */
+    val torAvailable: Boolean = false,
 )
 
 /** Built-in Tor spec §5.4: on Tor, WebRTC is always blocked, whatever the site stored. */

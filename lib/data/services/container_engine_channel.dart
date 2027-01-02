@@ -15,6 +15,7 @@ import '../../domain/models/reader_article.dart';
 import '../../domain/models/route_decision.dart';
 import '../../domain/models/route_display.dart';
 import '../../domain/models/site.dart';
+import '../../domain/tor_switch.dart';
 import 'container_engine.dart';
 
 const _method = MethodChannel('com.mono.container/engine');
@@ -244,6 +245,7 @@ class ChannelContainerEngine implements ContainerEngine {
       'profileId': site.profileId,
       'url': site.url,
       'proxyMode': site.proxyMode.name,
+      'torAvailable': torAvailable,
       'proxyHost': site.proxyHost,
       'proxyPort': site.proxyPort,
       'proxyUser': site.proxyUser,

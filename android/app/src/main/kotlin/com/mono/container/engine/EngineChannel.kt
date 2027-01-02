@@ -597,14 +597,15 @@ class EngineChannel(
         }
         // Built-in Tor spec §4.2: this site needs Tor from now until it
         // closes; on any other route it lets go. Without the proxy override a
-        // Tor site is refused anyway (routeAtOpen), so Tor is not started.
-        if (config.proxyMode == "tor" && proxyOverride) Tor.runtime?.hold(config.siteId)
+        // Tor site is refused anyway (routeAtOpen), so Tor is not started; nor
+        // is it in a build that leaves Tor out (torFor).
+        if (config.proxyMode == "tor" && proxyOverride) torFor(config, Tor.runtime)?.hold(config.siteId)
         else Tor.runtime?.release(config.siteId)
         val ticket = pendingOpens.begin(config.siteId)
         networkExecutor.execute {
             val route = runCatching {
                 routeAtOpen(config, proxyOverride, awaitOverride) {
-                    routeForOpen(config, Tor.runtime, Tor.socketPath, ::emitTorProgress)
+                    routeForOpen(config, torFor(config, Tor.runtime), Tor.socketPath, ::emitTorProgress)
                 }
             }
             mainHandler.post {
@@ -976,6 +977,7 @@ class EngineChannel(
         proxyLogin = proxyLoginFrom(call.argument<String>("proxyUser"), call.argument<String>("proxyPassword")),
         proxyLoginPerSite = call.argument<Boolean>("proxyLoginPerSite") ?: false,
         securityLevel = SecurityLevel.fromChannel(call.argument<String>("securityLevel")),
+        torAvailable = call.argument<Boolean>("torAvailable") ?: false,
     )
 
     fun nextRequestId(): String = "req-${++requestCounter}"

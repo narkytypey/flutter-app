@@ -190,6 +190,12 @@ class TorRuntime(
 }
 
 /**
+ * The Tor an open may use: none in a build that does not offer it, so the
+ * open never starts Tor and [routeForOpen] refuses the site, never direct.
+ */
+fun torFor(config: SiteConfig, runtime: TorRuntime?): TorRuntime? = runtime.takeIf { config.torAvailable }
+
+/**
  * The route an open decides (built-in Tor spec §4.3). A Tor site first waits
  * for Tor, hearing its percentage; Tor that fails, stalls or is let go of is
  * refused, never direct. Any other site resolves as before. Blocks: never on

@@ -2,6 +2,7 @@ package com.mono.container.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
@@ -374,5 +375,30 @@ class TorRuntimeTest {
 
     @Test fun `a Tor open with no Tor installed is refused`() {
         assertEquals(Route.Refused(RouteFailure.TOR_FAILED), routeForOpen(torSite(), null, null, {}))
+    }
+
+    /** Tor left out of the build: even a Tor already running is not used. */
+    @Test fun `a build without Tor refuses a Tor site and never starts Tor`() {
+        val tor = FakeTor()
+        val runtime = runtime(tor)
+        val site = torSite().copy(torAvailable = false)
+
+        torFor(site, runtime)?.hold(site.siteId)
+
+        assertEquals(0, tor.starts)
+        assertEquals(
+            Route.Refused(RouteFailure.TOR_FAILED),
+            routeForOpen(site, torFor(site, runtime), "/s", {}) { Route.Direct },
+        )
+    }
+
+    @Test fun `a build with Tor uses the one it has`() {
+        val runtime = runtime(FakeTor())
+        assertSame(runtime, torFor(torSite().copy(torAvailable = true), runtime))
+    }
+
+    /** What a config says when Dart sent nothing. */
+    @Test fun `a config that does not say has no Tor`() {
+        assertFalse(torSite().torAvailable)
     }
 }
