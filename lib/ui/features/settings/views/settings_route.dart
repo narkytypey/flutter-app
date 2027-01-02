@@ -14,6 +14,7 @@ import 'auto_lock_picker.dart';
 import 'change_pin_route.dart';
 import 'decoy_resync_route.dart';
 import 'default_route_screen.dart';
+import 'licences_route.dart';
 import 'search_engine_picker.dart';
 import 'security_level_picker.dart';
 import 'settings_screen.dart';
@@ -31,6 +32,7 @@ Widget? settingsDestination(String key) => switch (key) {
       'decoySites' => const WorkspacesRoute(),
       'scripts' => const ScriptsRoute(),
       'defaultRoute' => const DefaultRouteRoute(),
+      'licences' => const LicencesRoute(),
       _ => null,
     };
 

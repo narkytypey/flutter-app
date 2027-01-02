@@ -342,11 +342,11 @@ void main() {
     Finder rowOf(String title) =>
         find.ancestor(of: find.text(title), matching: find.byType(SettingRow));
 
-    testWidgets('each section is one card: five with a decoy, four without', (tester) async {
+    testWidgets('each section is one card: six with a decoy, five without', (tester) async {
       await pump(tester, decoyConfigured: true);
-      expect(find.byType(Group), findsNWidgets(5));
+      expect(find.byType(Group), findsNWidgets(6));
       await pump(tester, decoyConfigured: false);
-      expect(find.byType(Group), findsNWidgets(4));
+      expect(find.byType(Group), findsNWidgets(5));
     });
 
     testWidgets('the four picker rows show a pill ending in a down chevron, and open their picker',

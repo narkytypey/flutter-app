@@ -70,7 +70,7 @@ void main() {
   testWidgets('v2: every section is a Group, one per section label', (tester) async {
     await pumpSettings(tester, decoy: true);
 
-    expect(find.byType(Group), findsNWidgets(5));
+    expect(find.byType(Group), findsNWidgets(6));
     for (final rows in [
       ['Unlock with biometrics', 'Auto-lock', 'Change main PIN'],
       ['Workspaces', 'Scripts and filters'],
@@ -101,7 +101,7 @@ void main() {
   testWidgets('v2: the decoy (no VAULT) variant has four groups, the same widgets',
       (tester) async {
     await pumpSettings(tester, decoy: false);
-    expect(find.byType(Group), findsNWidgets(4));
+    expect(find.byType(Group), findsNWidgets(5));
     expect(find.text('VAULT'), findsNothing);
   });
 
