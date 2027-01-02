@@ -52,6 +52,12 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- No telemetry, WebView's included: without this, WebView may upload
+             usage statistics for this app when the phone's owner shares
+             diagnostics with Google. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.mono.container.fileprovider"
