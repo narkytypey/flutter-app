@@ -1,3 +1,4 @@
+import '../tor_switch.dart';
 import 'site.dart';
 
 /// Why a request was refused. These are distinguished because the user's
@@ -86,6 +87,6 @@ String refusalMessage(RouteFailure failure) => switch (failure) {
       RouteFailure.misconfigured => 'This site has no proxy configured',
       RouteFailure.unsupported => 'This phone cannot route sites through a proxy',
       RouteFailure.proxyLoginRejected => 'The proxy rejected the login',
-      RouteFailure.torFailed => 'Tor did not connect',
+      RouteFailure.torFailed => torAvailable ? 'Tor did not connect' : torLeftOut,
       RouteFailure.openFailed => 'This site could not be opened',
     };

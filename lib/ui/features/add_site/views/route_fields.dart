@@ -74,7 +74,9 @@ class RouteFields extends StatelessWidget {
         // Built-in Tor spec §6: Tor has no address and no typed login.
         if (proxyMode == ProxyMode.tor)
           Text(
-            'Through the Tor network. Each site gets its own circuit.',
+            torAvailable
+                ? 'Through the Tor network. Each site gets its own circuit.'
+                : '$torLeftOut.',
             style: T.sub,
           )
         else ...[

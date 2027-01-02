@@ -1,4 +1,5 @@
 import '../onion.dart';
+import '../tor_switch.dart';
 import 'site.dart';
 
 // How a route is named on screen, and the two rules Tor adds to it. Tor is a
@@ -55,9 +56,13 @@ String tunnelDescriptor(Site site) {
 
 /// Whether `8b` offers "Open without the tunnel" (spec §5.6): never for an
 /// onion address, which cannot go direct and would leak its name, and never
-/// for a direct site, which has no tunnel to leave (a failed open).
+/// for a direct site, which has no tunnel to leave (a failed open). Nor for any
+/// Tor site in a build without Tor: it lands on `8b` every time, and one tap
+/// there must not be the usual way in. Its route can still be changed.
 bool canOpenWithoutTunnel(Site site) =>
-    site.proxyMode != ProxyMode.direct && !isOnionHost(site.host);
+    site.proxyMode != ProxyMode.direct &&
+    !isOnionHost(site.host) &&
+    (site.proxyMode != ProxyMode.tor || torAvailable);
 
 /// Spec §5.4: on Tor, Block WebRTC is always on, and its switch inert.
 bool webRtcLocked(ProxyMode mode) => mode == ProxyMode.tor;

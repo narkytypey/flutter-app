@@ -1,7 +1,8 @@
 import 'package:container/data/services/container_engine_channel.dart';
 import 'package:container/domain/models/destination.dart';
 import 'package:container/domain/models/proxy_route.dart';
-import 'package:container/domain/models/route_decision.dart';
+import 'package:container/domain/models/route_display.dart';
+import 'package:container/domain/models/route_failure_copy.dart';
 import 'package:container/domain/models/site.dart';
 import 'package:container/domain/models/workspace.dart';
 import 'package:container/domain/tor_switch.dart';
@@ -73,7 +74,8 @@ void main() {
       await _pumpDefaultRoute(tester, ProxyRoute.tor);
 
       expect(find.text('Tor'), findsOneWidget);
-      expect(find.text(_torLine), findsOneWidget);
+      expect(find.text('$torLeftOut.'), findsOneWidget);
+      expect(find.text(_torLine), findsNothing);
     });
 
     testWidgets('a site already on Tor still reads as Tor, and a save keeps it there',
@@ -83,7 +85,8 @@ void main() {
       await tester.tap(find.text('Network'));
       await tester.pumpAndSettle();
       expect(find.text('Tor'), findsOneWidget);
-      expect(find.text(_torLine), findsOneWidget);
+      expect(find.text('$torLeftOut.'), findsOneWidget);
+      expect(find.text(_torLine), findsNothing);
 
       await tester.tap(find.text('Save'));
       await tester.pump();
@@ -95,6 +98,20 @@ void main() {
       final destination = destinationFor(Uri.parse(_onion), route: ProxyRoute.direct, saved: const []);
 
       expect((destination as Throwaway).mode, ProxyMode.tor);
+    });
+
+    test('8b says why, not that Tor was tried', () {
+      expect(proxyFailureHeadline(RouteFailure.torFailed), torLeftOut);
+      expect(
+        proxyFailureDetail(RouteFailure.torFailed, siteName: 'Forum', tunnelDescriptor: 'Tor'),
+        'Forum is set to go through Tor. '
+        'The page was not loaded, so no request left your device.',
+      );
+    });
+
+    test('8b offers a Tor site no way direct', () {
+      expect(canOpenWithoutTunnel(_torSite()), isFalse);
+      expect(canOpenWithoutTunnel(_torSite().copyWith(proxyMode: ProxyMode.socks5)), isTrue);
     });
 
     test('a stored route of Tor is read as Tor, never direct', () {

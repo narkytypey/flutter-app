@@ -14,6 +14,10 @@ const _builtWithTor = bool.fromEnvironment('SPACON_TOR');
 /// an onion address.
 bool get torAvailable => debugTorAvailable ?? _builtWithTor;
 
+/// What a refused Tor site, and a form on Tor, say while it is false. New copy,
+/// not in the spec: §7's would say Tor was tried.
+const torLeftOut = 'This version does not include Tor';
+
 /// Set by tests only, as Flutter's own `debug…Override`s are.
 @visibleForTesting
 bool? debugTorAvailable;

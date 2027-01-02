@@ -1,3 +1,4 @@
+import '../tor_switch.dart';
 import 'route_decision.dart';
 
 export 'route_decision.dart' show RouteFailure;
@@ -47,6 +48,10 @@ String? proxyFailureDetail(
   if (failure == RouteFailure.misconfigured) return null;
   // Built-in Tor spec §7, approved word for word: Tor is not a tunnel that
   // "did not complete the connection"; it never reached its network.
+  if (failure == RouteFailure.torFailed && !torAvailable) {
+    return '$siteName is set to go through Tor. '
+        'The page was not loaded, so no request left your device.';
+  }
   if (failure == RouteFailure.torFailed) {
     return '$siteName is set to go through Tor, which could not reach the Tor network. '
         'The page was not loaded, so no request left your device.';
