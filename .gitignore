@@ -42,3 +42,6 @@ android/local.properties
 android/build/
 android/.kotlin/
 android/app/build/
+
+# Signing keys (docs/releasing.md).
+*.p12
