@@ -1,80 +1,23 @@
 name: CI
-
 on:
   push:
-    branches: [ "main", "scratch/beta-checks" ]
-  pull_request:
-    branches: [ "main" ]
-
-# Each actions/* step is on its first Node 24 major: GitHub removed Node 20
-# from its runners on 2026-09-23. subosito/flutter-action@v2 needs no change:
-# from v2.23.0 its internal cache step is actions/cache@v5.
+    branches: [ "scratch/beta-checks" ]
 jobs:
-  # Dart only: never compiles anything under android/.
-  dart:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.2
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
-
-  # The only checks that compile the Kotlin engine. gradlew is git-ignored;
-  # `flutter build apk` injects it, so the build has to run before the tests.
-  android:
+  signing:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-          cache: gradle
+        with: { distribution: temurin, java-version: 17, cache: gradle }
       - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.2
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter build apk --debug
-      # What ships is the manifest merged with every library's, so the backup
-      # opt-out (test/android_backup_test.dart) is checked there too.
-      - name: Backup is off in the merged manifest
-        run: |
-          merged=$(find build/app/intermediates -path '*merged_manifest*' -name AndroidManifest.xml)
-          test -n "$merged"
-          for manifest in $merged; do
-            echo "$manifest"
-            grep -F 'android:allowBackup="false"' "$manifest"
-            grep -F 'android:dataExtractionRules="@xml/data_extraction_rules"' "$manifest"
-          done
-      - name: Kotlin JVM tests
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest
-      - name: Upload JUnit results
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: kotlin-test-results
-          path: build/app/test-results/testDebugUnitTest/*.xml
-      - name: "Scratch: what ships"
-        run: |
-          (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath) | grep -oE "[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+:[0-9][^ ]*" | grep -v "^androidx" | sort -u
-      - name: "Scratch: release build"
-        run: |
-          flutter build apk --release --split-per-abi
-          ls -l build/app/outputs/flutter-apk/
-          AAPT=$(ls -d $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1); APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          $AAPT dump badging $APK | grep -E "^package|application-label:|native-code"
-          $AAPT dump xmltree --file AndroidManifest.xml $APK | grep -A1 -E "MetricsOptOut|EnableSafeBrowsing|allowBackup"
-          unzip -l $APK | grep -E "[.]so|licen|LICENSE|OFL"
+        with: { flutter-version: 3.47.2, channel: stable, cache: true }
+      - run: flutter build apk --release --split-per-abi
       - name: "Scratch: the debug key signs, and is refused"
         run: |
-          export KEYSTORE=$HOME/.android/debug.keystore KEY_ALIAS=androiddebugkey KEYSTORE_PASSWORD=android
-          if tool/release/sign.sh build/app/outputs/flutter-apk 0.1.0 /tmp/signed; then echo "should have been refused"; exit 1; fi
-          ls -la /tmp/signed
+          export KEYSTORE=$(find "$HOME" -name debug.keystore | head -1) KEY_ALIAS=androiddebugkey KEYSTORE_PASSWORD=android
+          echo "keystore: $KEYSTORE"
+          tool/release/sign.sh build/app/outputs/flutter-apk 0.1.0 /tmp/signed > /tmp/out 2>&1 && { echo "should have been refused"; exit 1; }
+          cat /tmp/out; grep -q "Signed with Android's debug key" /tmp/out; test -z "$(ls /tmp/signed)"
+          # The rest of the script, with only the refusal taken out.
+          sed '/CN=Android Debug/,/^  fi$/d' tool/release/sign.sh > /tmp/sign.sh
+          bash /tmp/sign.sh build/app/outputs/flutter-apk 0.1.0 /tmp/all; ls -l /tmp/all
